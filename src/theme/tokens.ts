@@ -1,4 +1,4 @@
-/** Disciplan design tokens — calm, low-saturation, nature-inspired. */
+/** Steady design tokens — calm, low-saturation, nature-inspired. */
 
 export const palette = {
   light: {

@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Disciplan",
-    "slug": "disciplan",
+    "name": "Steady",
+    "slug": "steady",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "disciplan",
+    "scheme": "steady",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"

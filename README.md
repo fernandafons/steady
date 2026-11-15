@@ -1,8 +1,8 @@
-# Disciplan
+# Steady
 
-A calm weekly planner for people whose work hours change every week. Enter this week's shifts; Disciplan fits your activities into the free time and learns which slots work best.
+A calm weekly planner for people whose work hours change every week. Enter this week's shifts; Steady fits your activities into the free time and learns which slots work best.
 
-Spec: see the "Disciplan — App Spec" doc.
+Spec: see the "Steady — App Spec" doc.
 
 ## Stack
 

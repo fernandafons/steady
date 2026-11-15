@@ -1,5 +1,5 @@
 /**
- * Core domain types for Disciplan.
+ * Core domain types for Steady.
  *
  * Time model: every point in a week is a `WeekMinute` — minutes since
  * Monday 00:00 local time (0 … 10_080). This keeps the scheduler pure,
