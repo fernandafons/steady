@@ -1,56 +1,64 @@
-# Welcome to your Expo app 👋
+# Disciplan
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A calm weekly planner for people whose work hours change every week. Enter this week's shifts; Disciplan fits your activities into the free time and learns which slots work best.
 
-## Get started
+Spec: see the "Disciplan — App Spec" doc.
 
-1. Install dependencies
+## Stack
 
-   ```bash
-   npm install
-   ```
+Expo SDK 58 · React Native · TypeScript · Expo Router (native tabs) · Zustand · expo-sqlite · expo-notifications · Jest
 
-2. Start the app
+## One-time machine setup
 
-   ```bash
-   npx expo start
-   ```
+1. **Node.js 22 LTS** — install from nodejs.org, or with a version manager (`nvm install 22` on macOS/Linux, `nvm-windows` on Windows). Check: `node -v`.
+2. **Git** — `git --version` (macOS: `xcode-select --install`; Windows: git-scm.com).
+3. **VS Code** with the extensions *ESLint*, *Prettier* and *Expo Tools*.
+4. **Expo Go** on your phone (App Store / Play Store). Phone and computer must be on the same Wi-Fi.
+5. Optional simulators: Xcode (Mac only) for the iOS Simulator, Android Studio for an Android emulator.
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+npm start          # scan the QR code with Expo Go (iPhone: Camera app)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Useful scripts:
 
-### Other setup steps
+```bash
+npm test           # domain tests (scheduler rules)
+npm run typecheck  # TypeScript
+npm run lint       # ESLint
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Expo packages: add them with `npx expo install <package>` so versions match SDK 58.
 
-## Learn more
+## Project structure
 
-To learn more about developing your project with Expo, look at the following resources:
+```
+src/
+  app/           Screens (Expo Router): Week, Today, Activities, Insights
+  components/    Shared UI
+  domain/        Pure TypeScript planner logic — no React, fully tested
+    types.ts         Activities, shifts, blocks, preferences (time = minutes since Monday 00:00)
+    activities.ts    Weekly totals (parent = sum of sub-activities)
+    intervals.ts     Merge / subtract time ranges
+    constraints.ts   Sleep placement around shifts + free windows
+    validator.ts     Safety net for AI-generated plans
+  theme/         Calm palette, spacing, radius
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## How planning works
 
-## Join the community
+1. `constraints.ts` turns shifts, events, pinned blocks and sleep (7h30 default) into free windows.
+2. The AI planner (Supabase edge function — not built yet) proposes blocks inside those windows, using past completion data.
+3. `validator.ts` rejects anything illegal (outside free time, overlapping, wrong length, over target).
+4. A rule-based fallback fills the gaps and works offline (not built yet).
 
-Join our community of developers creating universal apps.
+## Next up
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- [ ] SQLite schema + Zustand store for activities, shifts and blocks
+- [ ] Activities screen (create activity, nest sub-activities)
+- [ ] Shift entry + "copy last week"
+- [ ] Rule-based fallback scheduler
+- [ ] Week calendar grid

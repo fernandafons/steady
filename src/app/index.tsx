@@ -1,98 +1,41 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMemo } from 'react';
+import { StyleSheet, Text } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { buildWeekConstraints } from '@/domain/constraints';
+import { DEFAULT_PREFERENCES, MINUTES_PER_DAY, WorkShift } from '@/domain/types';
+import { useTheme } from '@/theme/use-theme';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+const h = (day: number, hh: number, mm = 0) => day * MINUTES_PER_DAY + hh * 60 + mm;
+
+// Sample rota until shift entry exists: a mix of early and late shifts.
+const SAMPLE_SHIFTS: WorkShift[] = [
+  { id: 'mon', start: h(0, 7), end: h(0, 15), commuteBeforeMinutes: 30, commuteAfterMinutes: 30 },
+  { id: 'tue', start: h(1, 15), end: h(1, 23, 30), commuteBeforeMinutes: 30, commuteAfterMinutes: 30 },
+  { id: 'thu', start: h(3, 9), end: h(3, 17), commuteBeforeMinutes: 30, commuteAfterMinutes: 30 },
+  { id: 'sat', start: h(5, 12), end: h(5, 22), commuteBeforeMinutes: 30, commuteAfterMinutes: 30 },
+];
+
+export default function WeekScreen() {
+  const c = useTheme();
+  const { freeWindows, sleep } = useMemo(
+    () => buildWeekConstraints({ shifts: SAMPLE_SHIFTS, events: [], preferences: DEFAULT_PREFERENCES }),
+    [],
   );
-}
+  const freeHours = freeWindows.reduce((s, w) => s + (w.end - w.start), 0) / 60;
+  const shortNights = sleep.filter((s) => s.short).length;
 
-export default function HomeScreen() {
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+    <PlaceholderScreen title="Your week" subtitle="Calendar grid coming soon. Sample rota for now:">
+      <Text style={[styles.stat, { color: c.text }]}>{freeHours.toFixed(1)} h of free time</Text>
+      <Text style={{ color: c.textMuted }}>
+        {freeWindows.length} free windows ·{' '}
+        {shortNights === 0 ? 'full sleep every night' : `${shortNights} short night(s)`}
+      </Text>
+    </PlaceholderScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  stat: { fontSize: 24, fontWeight: '600' },
 });

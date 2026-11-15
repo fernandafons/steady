@@ -1,18 +1,34 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
+import { NativeTabs } from 'expo-router/native-tabs';
 import { useColorScheme } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { palette } from '@/theme/tokens';
 
-SplashScreen.preventAutoHideAsync();
+export default function RootLayout() {
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const c = palette[scheme];
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+    <ThemeProvider value={{ ...base, colors: { ...base.colors, background: c.background, primary: c.primary } }}>
+      <NativeTabs backgroundColor={c.background} tintColor={c.primary}>
+        <NativeTabs.Trigger name="index">
+          <NativeTabs.Trigger.Label>Week</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf="calendar" md="calendar_view_week" />
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="today">
+          <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf="sun.max" md="today" />
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="activities">
+          <NativeTabs.Trigger.Label>Activities</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf="square.stack" md="category" />
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="insights">
+          <NativeTabs.Trigger.Label>Insights</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf="leaf" md="eco" />
+        </NativeTabs.Trigger>
+      </NativeTabs>
     </ThemeProvider>
   );
 }
