@@ -1,10 +1,17 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
+import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
+import { usePlannerStore } from '@/store/planner-store';
 import { palette } from '@/theme/tokens';
 
 export default function RootLayout() {
+  const hydrate = usePlannerStore((s) => s.hydrate);
+  useEffect(() => {
+    void hydrate();
+  }, [hydrate]);
+
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const c = palette[scheme];
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
